@@ -1,0 +1,120 @@
+{# Child template: Add Payment - extends the project base layout #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+    <main class="mx-auto p-6 md:p-12" style="margin-top: 90px;">
+        <div class="max-w-2xl mx-auto">
+            <!-- Page Title -->
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-extrabold text-blue-700 flex items-center justify-center gap-3 drop-shadow-lg">
+                    <svg class="w-10 h-10 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 1.343-3 3v1a3 3 0 006 0v-1c0-1.657-1.343-3-3-3z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 19v2m0-2a7 7 0 100-14 7 7 0 000 14z"/>
+                    </svg>
+                    Add New Payment
+                </h1>
+                <p class="text-gray-600 mt-2">Record a new payment entry</p>
+            </div>
+
+            <!-- Success Message -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-6">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Form -->
+            <div class="bg-white/90 backdrop-blur-lg p-8 rounded-2xl shadow-xl border border-blue-100">
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    <!-- Date Field -->
+                    <div>
+                        <label for="{{ form.created_at.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                            Date of Payment <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.created_at }}
+                        {% if form.created_at.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.created_at.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Name Field -->
+                    <div>
+                        <label for="{{ form.name.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                            Name/Payer <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Purpose Field -->
+                    <div>
+                        <label for="{{ form.for_what.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                            Purpose <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.for_what }}
+                        {% if form.for_what.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.for_what.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Amount Field -->
+                    <div>
+                        <label for="{{ form.amount.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                            Amount <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.amount }}
+                        {% if form.amount.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.amount.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Payment Mode Field -->
+                    <div>
+                        <label for="{{ form.payment_mode.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                            Payment Mode <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.payment_mode }}
+                        {% if form.payment_mode.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.payment_mode.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Note Field -->
+                    <div>
+                        <label for="{{ form.note.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                            Note (Optional)
+                        </label>
+                        {{ form.note }}
+                        {% if form.note.errors %}
+                            <div class="text-red-500 text-sm mt-1">{{ form.note.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="flex gap-4 pt-6">
+                        <button type="submit" class="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-lg font-bold shadow-lg hover:from-blue-600 hover:to-blue-700 transition duration-200 hover:scale-105">
+                            <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                            </svg>
+                            Add Payment
+                        </button>
+                        <a href="/payments/" class="flex-1 bg-gray-500 text-white px-6 py-3 rounded-lg font-bold shadow-lg hover:bg-gray-600 transition duration-200 text-center">
+                            <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                            </svg>
+                            View Payments
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+{% endblock %}
+

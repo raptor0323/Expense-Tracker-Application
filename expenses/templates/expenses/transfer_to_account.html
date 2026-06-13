@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Transfer to Account{% endblock %}
+
+{% block content %}
+<div class="min-h-screen p-6">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">Transfer Money to Account</h1>
+            <p class="text-gray-600">Transfer money from TotalPayments pool to Office or Mam account</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Form Section -->
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">New Transfer</h2>
+
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+
+                    <!-- Account Selection -->
+                    <div>
+                        <label for="{{ form.account.id_for_label }}"
+                            class="block text-sm font-medium text-gray-700 mb-2">
+                            Select Account <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.account }}
+                        {% if form.account.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.account.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Amount -->
+                    <div>
+                        <label for="{{ form.amount.id_for_label }}"
+                            class="block text-sm font-medium text-gray-700 mb-2">
+                            Amount (₹) <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.amount }}
+                        {% if form.amount.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.amount.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <label for="{{ form.description.id_for_label }}"
+                            class="block text-sm font-medium text-gray-700 mb-2">
+                            Description (Optional)
+                        </label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.description.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="flex gap-4 pt-6">
+                        <button type="submit"
+                            class="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-lg font-bold shadow-lg hover:from-blue-600 hover:to-blue-700 transition duration-200 hover:scale-105">
+                            Transfer Money
+                        </button>
+                        <a href="{% url 'account_list' %}"
+                            class="flex-1 bg-gray-500 text-white px-6 py-3 rounded-lg font-bold shadow-lg hover:bg-gray-600 transition duration-200 text-center">
+                            View Accounts
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Summary Section -->
+            <div class="space-y-6">
+                <!-- Total Payments Summary -->
+                <div class="bg-white rounded-xl shadow-lg p-8">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">Total Payment Pool</h2>
+                    <div class="space-y-4">
+                        <div class="border-b pb-4">
+                            <p class="text-gray-600 text-sm">Total Amount Available</p>
+                            <p class="text-3xl font-bold text-blue-600">₹{{ total_payments.total_amount|floatformat:2 }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Balances -->
+                <div class="bg-white rounded-xl shadow-lg p-8">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">Account Balances</h2>
+                    <div class="space-y-3">
+                        {% for account in accounts %}
+                        <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+                            <span class="font-semibold text-gray-900">{{ account.name }}</span>
+                            <span class="text-xl font-bold text-green-600">₹{{ account.balance|floatformat:2 }}</span>
+                        </div>
+                        {% empty %}
+                        <p class="text-gray-500">No accounts available</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Transfers -->
+        {% if recent_transfers %}
+        <div class="bg-white rounded-xl shadow-lg p-8 mt-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Recent Transfers</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b-2 border-gray-300">
+                            <th class="text-left py-3 px-4 font-semibold text-gray-700">Account</th>
+                            <th class="text-left py-3 px-4 font-semibold text-gray-700">Amount</th>
+                            <th class="text-left py-3 px-4 font-semibold text-gray-700">Description</th>
+                            <th class="text-left py-3 px-4 font-semibold text-gray-700">Date</th>
+                            <th class="text-center py-3 px-4 font-semibold text-gray-700">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transfer in recent_transfers %}
+                        <tr class="border-b border-gray-200 hover:bg-gray-50 transition">
+                            <td class="py-3 px-4 font-medium text-gray-900">{{ transfer.account.name }}</td>
+                            <td class="py-3 px-4 font-semibold text-green-600">₹{{ transfer.amount|floatformat:2 }}</td>
+                            <td class="py-3 px-4 text-gray-600">{{ transfer.description|default:"—" }}</td>
+                            <td class="py-3 px-4 text-gray-600">{{ transfer.created_at|date:"M d, Y H:i" }}</td>
+                            <td class="py-3 px-4 text-center">
+                                <button data-transfer-id="{{ transfer.id }}"
+                                    onclick="deleteTransfer(this.dataset.transferId)"
+                                    class="inline-block bg-red-500 hover:bg-red-600 text-white font-semibold py-1 px-3 rounded transition duration-200 text-sm">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function deleteTransfer(transferId) {
+        if (confirm('Are you sure you want to delete this transfer?')) {
+            // Create a hidden form and submit it
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `{% url 'delete_transfer' 0 %}`.replace('0', transferId);
+
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+            if (csrfToken) {
+                form.appendChild(csrfToken.cloneNode(true));
+            }
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,45 @@
+{# Child template: Payment Report - extends the project base layout #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+  <main class="max-w-6xl mx-auto p-6 md:p-12" style="margin-top:90px;">
+    <h1 class="text-3xl font-extrabold mb-6 text-blue-700">Payment Report</h1>
+
+    <div class="bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow border border-blue-100 mb-6">
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-semibold text-gray-800">Payments</h2>
+        <a href="/reports/payment/export/" class="inline-block bg-green-500 text-white px-4 py-2 rounded-lg font-semibold">Download CSV</a>
+      </div>
+
+      <div class="mt-4 overflow-x-auto">
+        <table class="min-w-full bg-white rounded-xl shadow border border-blue-100">
+          <thead>
+            <tr class="bg-blue-50">
+              <th class="px-4 py-2">Name</th>
+              <th class="px-4 py-2">For What</th>
+              <th class="px-4 py-2">Amount</th>
+              <th class="px-4 py-2">Payment Mode</th>
+              <th class="px-4 py-2">Note</th>
+              <th class="px-4 py-2">Created At</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in payments %}
+            <tr class="border-t hover:bg-blue-50 transition">
+              <td class="px-4 py-2">{{ p.name }}</td>
+              <td class="px-4 py-2">{{ p.for_what }}</td>
+              <td class="px-4 py-2">{{ p.amount }}</td>
+              <td class="px-4 py-2">{{ p.payment_mode }}</td>
+              <td class="px-4 py-2">{{ p.note }}</td>
+              <td class="px-4 py-2">{{ p.created_at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-4 text-right font-semibold">Total: ₹{{ total_amount }}</div>
+    </div>
+  </main>
+{% endblock %}

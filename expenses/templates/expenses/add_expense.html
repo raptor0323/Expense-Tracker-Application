@@ -1,0 +1,134 @@
+{# Child template: Add Expense - extends the project base layout #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<main class="max-w-5xl mx-auto p-6 md:p-12" style="margin-top: 90px;">
+  <h1 class="text-4xl font-extrabold mb-10 text-center text-blue-700 drop-shadow-lg">
+    ➕ Add Expense
+  </h1>
+
+  <!-- Form Section (Account-Based only) -->
+  <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl p-8">
+    <!-- NEW: Account-Based Expense Form -->
+    <h2 class="text-2xl font-bold mb-6 text-blue-700">New Expense</h2>
+    <p class="text-gray-600 mb-6">Select an account, or tick petty cash to pay from the shared petty cash pool (employee names on top-ups are for reference only).</p>
+
+    <form method="post" class="space-y-6">
+      {% csrf_token %}
+
+      <!-- Date Selection -->
+      <div>
+        <label for="{{ form.created_at.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+          Date of Payment <span class="text-red-500">*</span>
+        </label>
+        {{ form.created_at }}
+        {% if form.created_at.errors %}
+        <p class="text-red-500 text-sm mt-1">{{ form.created_at.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Account Selection -->
+      <div>
+        <label for="{{ form.account.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+          Select Account
+        </label>
+        {{ form.account }}
+        {% if form.account.errors %}
+        <p class="text-red-500 text-sm mt-1">{{ form.account.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Petty Cash (global pool) -->
+      <div class="flex items-center gap-3 p-4 border border-gray-200 rounded-lg bg-gray-50">
+        {{ form.use_petty_cash }}
+        <label for="{{ form.use_petty_cash.id_for_label }}" class="text-sm font-semibold text-gray-700 cursor-pointer">
+          Pay from Petty Cash (shared pool)
+        </label>
+        {% if form.use_petty_cash.errors %}
+        <p class="text-red-500 text-sm">{{ form.use_petty_cash.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Expense Category Selection -->
+      <div>
+        <label for="{{ form.category.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+          Expense Category <span class="text-red-500">*</span>
+        </label>
+        {{ form.category }}
+        {% if form.category.errors %}
+        <p class="text-red-500 text-sm mt-1">{{ form.category.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Amount -->
+      <div>
+        <label for="{{ form.amount.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+          Amount (₹) <span class="text-red-500">*</span>
+        </label>
+        {{ form.amount }}
+        {% if form.amount.errors %}
+        <p class="text-red-500 text-sm mt-1">{{ form.amount.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label for="{{ form.description.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+          Description
+        </label>
+        {{ form.description }}
+        {% if form.description.errors %}
+        <p class="text-red-500 text-sm mt-1">{{ form.description.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Submit Button -->
+      <div class="flex gap-4 pt-6">
+        <button type="submit"
+          class="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-lg font-bold shadow-lg hover:from-blue-600 hover:to-blue-700 transition duration-200 hover:scale-105">
+          <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          </svg>
+          Add Expense
+        </button>
+        <a href="{% url 'expense_list' %}"
+          class="flex-1 bg-gray-500 text-white px-6 py-3 rounded-lg font-bold shadow-lg hover:bg-gray-600 transition duration-200 text-center">
+          View Expenses
+        </a>
+      </div>
+    </form>
+  </div>
+</main>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const accountSelect = document.getElementById("{{ form.account.id_for_label }}");
+    const pettyCashCheck = document.getElementById("{{ form.use_petty_cash.id_for_label }}");
+
+    function toggleInputs() {
+      if (accountSelect.value) {
+        pettyCashCheck.checked = false;
+        pettyCashCheck.disabled = true;
+      } else {
+        pettyCashCheck.disabled = false;
+      }
+
+      if (pettyCashCheck.checked) {
+        accountSelect.value = "";
+        accountSelect.disabled = true;
+        accountSelect.classList.add("bg-gray-100", "cursor-not-allowed");
+      } else {
+        accountSelect.disabled = false;
+        accountSelect.classList.remove("bg-gray-100", "cursor-not-allowed");
+      }
+    }
+
+    accountSelect.addEventListener("change", toggleInputs);
+    pettyCashCheck.addEventListener("change", toggleInputs);
+
+    // Run on load in case of re-render with errors
+    toggleInputs();
+  });
+</script>
+{% endblock %}

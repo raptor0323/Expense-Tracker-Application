@@ -1,0 +1,45 @@
+{# Child template: Edit Petty Cash - extends the project base layout #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<h1 class="text-4xl font-extrabold mb-10 text-center text-blue-700 drop-shadow-lg">
+      ✏️ Edit Petty Cash
+    </h1>
+<div class="bg-white shadow-lg rounded-lg p-6 max-w-3xl mx-auto mt-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-semibold text-gray-800">Edit Petty Cash</h1>
+        <a href="{% url 'petty_cash_list' %}" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition duration-200">Back to List</a>
+    </div>
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="space-y-2">
+                <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                    {{ field.label }}
+                </label>
+                {{ field }}
+                {% if field.errors %}
+                    <p class="text-red-500 text-sm mt-1">{{ field.errors.0 }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <div class="flex justify-end pt-4 gap-3">
+            <a href="{% url 'petty_cash_list' %}" class="bg-gray-100 hover:bg-gray-200 text-gray-800 px-6 py-3 rounded-lg transition duration-200">
+                Cancel
+            </a>
+            <button type="submit" class="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition duration-200">
+                Save Changes
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

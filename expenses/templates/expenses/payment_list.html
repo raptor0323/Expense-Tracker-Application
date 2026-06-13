@@ -1,0 +1,211 @@
+{# Child template: Payment List - extends the project base layout #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+    <main class="mx-auto p-6 md:p-12" style="margin-top: 90px;">
+        <!-- Page Title and Actions -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8 gap-4">
+            <div>
+                <h1 class="text-4xl font-extrabold text-blue-700 flex items-center gap-3 drop-shadow-lg">
+                    <svg class="w-10 h-10 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                    Payment List
+                </h1>
+                <p class="text-gray-600 mt-2">View and manage all payment entries</p>
+            </div>
+            
+            <div class="flex gap-4">
+                <a href="/add-payment/" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-lg font-bold shadow-lg hover:from-blue-600 hover:to-blue-700 transition duration-200 hover:scale-105 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                    </svg>
+                    Add New Payment
+                </a>
+                <form method="post" action="{% url 'delete_all_payments' %}" onsubmit="return confirm('WARNING: Are you sure you want to delete ALL payments? This action cannot be undone.');">
+                    {% csrf_token %}
+                    <button type="submit" class="bg-gradient-to-r from-red-500 to-red-600 text-white px-6 py-3 rounded-lg font-bold shadow-lg hover:from-red-600 hover:to-red-700 transition duration-200 hover:scale-105 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        Delete All
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Payment Summary -->
+        {% if total_amount > 0 %}
+        <div class="bg-gradient-to-r from-green-500 to-green-600 text-white p-6 rounded-2xl shadow-xl mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold">Payment Summary</h2>
+                    <p class="text-green-100">Total payments made</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-4xl font-extrabold">₹{{ total_amount|floatformat:2 }}</div>
+                    <div class="text-green-100">{{ payments.paginator.count }} payment{{ payments.paginator.count|pluralize }}</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Search and Sort Controls -->
+        <div class="bg-white/90 backdrop-blur-lg p-6 rounded-2xl shadow-xl border border-blue-100 mb-8">
+            <form method="get" class="flex flex-col md:flex-row gap-4 items-end">
+                <!-- Search -->
+                <div class="flex-1">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Search Payments</label>
+                    <input type="text" name="search" value="{{ search }}" 
+                           placeholder="Search by name, purpose, payment mode, or note..."
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200">
+                </div>
+                
+                <!-- Sort -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Sort By</label>
+                    <select name="sort" class="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200">
+                        <option value="-created_at" {% if sort == '-created_at' %}selected{% endif %}>Date (Newest First)</option>
+                        <option value="created_at" {% if sort == 'created_at' %}selected{% endif %}>Date (Oldest First)</option>
+                        <option value="name" {% if sort == 'name' %}selected{% endif %}>Name (A-Z)</option>
+                        <option value="-name" {% if sort == '-name' %}selected{% endif %}>Name (Z-A)</option>
+                        <option value="amount" {% if sort == 'amount' %}selected{% endif %}>Amount (Low to High)</option>
+                        <option value="-amount" {% if sort == '-amount' %}selected{% endif %}>Amount (High to Low)</option>
+                        <option value="payment_mode" {% if sort == 'payment_mode' %}selected{% endif %}>Payment Mode</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-lg font-bold shadow-lg hover:from-blue-600 hover:to-blue-700 transition duration-200">
+                    <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    Search
+                </button>
+            </form>
+        </div>
+
+        <!-- Payment Table -->
+        <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl border border-blue-100 overflow-hidden">
+            {% if payments %}
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gradient-to-r from-blue-500 to-blue-600 text-white">
+                            <tr>
+                                <th class="px-6 py-4 text-left font-semibold">Name</th>
+                                <th class="px-6 py-4 text-left font-semibold">Purpose</th>
+                                <th class="px-6 py-4 text-right font-semibold">Amount</th>
+                                <th class="px-6 py-4 text-center font-semibold">Payment Mode</th>
+                                <th class="px-6 py-4 text-left font-semibold">Note</th>
+                                <th class="px-6 py-4 text-center font-semibold">Created At</th>
+                                <th class="px-6 py-4 text-center font-semibold">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            {% for payment in payments %}
+                                <tr class="hover:bg-blue-50 transition duration-200">
+                                    <td class="px-6 py-4 font-medium text-gray-900">{{ payment.name }}</td>
+                                    <td class="px-6 py-4 text-gray-700">{{ payment.for_what }}</td>
+                                    <td class="px-6 py-4 text-right font-bold text-green-600">₹{{ payment.amount }}</td>
+                                    <td class="px-6 py-4 text-center">
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+                                            {% if payment.payment_mode == 'Cash' %}bg-green-100 text-green-800
+                                            {% elif payment.payment_mode == 'Bank Transfer' %}bg-blue-100 text-blue-800
+                                            {% elif payment.payment_mode == 'UPI' %}bg-purple-100 text-purple-800
+                                            {% elif payment.payment_mode == 'Card' %}bg-yellow-100 text-yellow-800
+                                            {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                            {{ payment.payment_mode }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-gray-600">
+                                        {% if payment.note %}
+                                            {{ payment.note|truncatechars:50 }}
+                                        {% else %}
+                                            <span class="text-gray-400 italic">No note</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="px-6 py-4 text-center text-sm text-gray-500">
+                                        {{ payment.created_at|date:"M d, Y" }}<br>
+                                        <span class="text-xs">{{ payment.created_at|time:"H:i" }}</span>
+                                    </td>
+                                    <td class="px-6 py-4 text-center">
+                                        <div class="inline-flex items-center gap-2">
+                                            <a href="{% url 'edit_payment' payment.id %}" class="px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600">Edit</a>
+                                            <form method="post" action="{% url 'delete_payment' payment.id %}" onsubmit="return confirm('Delete this payment?');">
+                                                {% csrf_token %}
+                                                <button type="submit" class="px-3 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600">Delete</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if payments.has_other_pages %}
+                    <div class="bg-gray-50 px-6 py-4 border-t border-gray-200">
+                        <div class="flex items-center justify-between">
+                    <div class="text-sm text-gray-700">
+                        Showing {{ payments.start_index }} to {{ payments.end_index }} of {{ payments.paginator.count }} payments
+                        {% if total_amount > 0 %}
+                            <span class="ml-4 font-semibold text-green-600">
+                                Total Amount: ₹{{ total_amount|floatformat:2 }}
+                            </span>
+                        {% endif %}
+                    </div>
+                            <div class="flex space-x-2">
+                                {% if payments.has_previous %}
+                                    <a href="?page={{ payments.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}" 
+                                       class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                                        Previous
+                                    </a>
+                                {% endif %}
+                                
+                                {% for num in payments.paginator.page_range %}
+                                    {% if payments.number == num %}
+                                        <span class="px-3 py-2 text-sm font-medium text-white bg-blue-600 border border-blue-600 rounded-md">{{ num }}</span>
+                                    {% elif num > payments.number|add:'-3' and num < payments.number|add:'3' %}
+                                        <a href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}" 
+                                           class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                                            {{ num }}
+                                        </a>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if payments.has_next %}
+                                    <a href="?page={{ payments.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}" 
+                                       class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                                        Next
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-12">
+                    <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">No payments found</h3>
+                    <p class="text-gray-500 mb-4">
+                        {% if search %}
+                            No payments match your search criteria.
+                        {% else %}
+                            You haven't added any payments yet.
+                        {% endif %}
+                    </p>
+                    <a href="/add-payment/" class="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-lg font-bold shadow-lg hover:from-blue-600 hover:to-blue-700 transition duration-200 hover:scale-105 inline-flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                        </svg>
+                        Add Your First Payment
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+{% endblock %}
+

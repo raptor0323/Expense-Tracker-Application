@@ -1,0 +1,173 @@
+{# Child template: Add Expense - extends the project base layout #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+  {# Keep page-specific scripts, but let base provide head/nav/shell #}
+  <script>
+    (function(){
+      const panelIds = ['card-default','card-utilities','card-other','card-sponsorship'];
+      window.selectPanel = function(key) {
+        for (var i = 0; i < panelIds.length; i++) {
+          var panel = document.getElementById(panelIds[i]);
+          if (panel) {
+            panel.classList.add('hidden');
+          }
+        }
+        var active = document.getElementById('card-' + key);
+        if (active) { active.classList.remove('hidden'); }
+
+        // Update active tab button styles
+        var tabs = document.querySelectorAll('[data-tab]');
+        tabs.forEach(function(btn){
+          btn.classList.remove('bg-blue-600','text-white');
+          btn.classList.add('bg-white/70','text-blue-700');
+        });
+        var activeBtn = document.querySelector('[data-tab="' + key + '"]');
+        if (activeBtn) {
+          activeBtn.classList.add('bg-blue-600','text-white');
+          activeBtn.classList.remove('bg-white/70','text-blue-700');
+        }
+      }
+      window.addEventListener('DOMContentLoaded', function(){
+        selectPanel('default');
+      });
+    })();
+  </script>
+  <main class="max-w-5xl mx-auto p-6 md:p-12" style="margin-top: 90px;">
+    <h1 class="text-4xl font-extrabold mb-10 text-center text-blue-700 drop-shadow-lg">
+      ➕ Add Expense
+    </h1>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="mb-4 p-4 rounded-lg {% if message.tags == 'error' %}bg-red-100 border border-red-400 text-red-700{% else %}bg-green-100 border border-green-400 text-green-700{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- Tabs -->
+    <div class="flex gap-3 mb-6 flex-wrap">
+      <button type="button" data-tab="default" onclick="selectPanel('default')" class="px-4 py-2 rounded-lg font-semibold bg-blue-600 text-white">Default Payments</button>
+      <button type="button" data-tab="utilities" onclick="selectPanel('utilities')" class="px-4 py-2 rounded-lg font-semibold bg-white/70 text-blue-700">Utilities</button>
+      <button type="button" data-tab="other" onclick="selectPanel('other')" class="px-4 py-2 rounded-lg font-semibold bg-white/70 text-blue-700">Other</button>
+      <button type="button" data-tab="sponsorship" onclick="selectPanel('sponsorship')" class="px-4 py-2 rounded-lg font-semibold bg-white/70 text-blue-700">Sponsorship</button>
+      <a href="{% url 'expense_list' %}" class="px-4 py-2 rounded-lg font-semibold bg-gray-400 text-white hover:bg-gray-500 transition ml-auto">View Expenses</a>
+    </div>
+
+    <form method="post" class="grid grid-cols-1 gap-6">
+      {% csrf_token %}
+
+
+      <div id="card-default" class="bg-white/50 backdrop-blur-md border border-blue-300 p-6 rounded-2xl shadow-lg">
+        <h2 class="text-xl font-bold text-gray-800">🏠 Default Payments</h2>
+        <div class="mt-4 space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-blue-700">Rent</label>
+            {{ form.rent }}
+            {% if form.rent.errors %}
+              <p class="text-red-500 text-sm mt-1">{{ form.rent.errors.0 }}</p>
+            {% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-blue-700">Salary</label>
+            {{ form.salary }}
+            {% if form.salary.errors %}
+              <p class="text-red-500 text-sm mt-1">{{ form.salary.errors.0 }}</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div id="card-utilities" class="bg-white/50 backdrop-blur-md border border-blue-300 p-6 rounded-2xl shadow-lg hidden">
+        <h2 class="text-xl font-bold text-gray-800">⚡ Utilities</h2>
+        <div class="mt-4 space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-blue-700">☕ Tea</label>
+            {{ form.tea }}
+            {% if form.tea.errors %}
+              <p class="text-red-500 text-sm mt-1">{{ form.tea.errors.0 }}</p>
+            {% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-blue-700">💡 Light Bill</label>
+            {{ form.light_bill }}
+            {% if form.light_bill.errors %}
+              <p class="text-red-500 text-sm mt-1">{{ form.light_bill.errors.0 }}</p>
+            {% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-blue-700">⚙ Utilities</label>
+            {{ form.utilities }}
+            {% if form.utilities.errors %}
+              <p class="text-red-500 text-sm mt-1">{{ form.utilities.errors.0 }}</p>
+            {% endif %}
+          </div>
+          <!-- Travel field removed from UI -->
+        </div>
+      </div>
+
+      <div id="card-other" class="bg-white/50 backdrop-blur-md border border-blue-300 p-6 rounded-2xl shadow-lg hidden">
+        <h2 class="text-xl font-bold text-gray-800">📦 Other</h2>
+        <div class="mt-4 space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-blue-700">Other Amount</label>
+            {{ form.other }}
+            {% if form.other.errors %}
+              <p class="text-red-500 text-sm mt-1">{{ form.other.errors.0 }}</p>
+            {% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-blue-700">Note (what is this payment?)</label>
+            {{ form.other_note }}
+            {% if form.other_note.errors %}
+              <p class="text-red-500 text-sm mt-1">{{ form.other_note.errors.0 }}</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div id="card-sponsorship" class="bg-white/50 backdrop-blur-md border border-blue-300 p-6 rounded-2xl shadow-lg hidden">
+        <h2 class="text-xl font-bold text-gray-800">🎓 Sponsorship</h2>
+        <div class="mt-4 space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-blue-700">College Name</label>
+            {{ form.college_name }}
+            {% if form.college_name.errors %}
+              <p class="text-red-500 text-sm mt-1">{{ form.college_name.errors.0 }}</p>
+            {% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-blue-700">Sponsorship Amount</label>
+            {{ form.sponsorship }}
+            {% if form.sponsorship.errors %}
+              <p class="text-red-500 text-sm mt-1">{{ form.sponsorship.errors.0 }}</p>
+            {% endif %}
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-blue-700">Note</label>
+            {{ form.sponsorship_note }}
+            {% if form.sponsorship_note.errors %}
+              <p class="text-red-500 text-sm mt-1">{{ form.sponsorship_note.errors.0 }}</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-8">
+        <div class="flex gap-4">
+          <button type="submit" class="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-lg font-bold shadow-lg hover:from-blue-600 hover:to-blue-700 transition duration-200 hover:scale-105">
+            <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+            </svg>
+            Add Expense
+          </button>
+          <a href="{% url 'expense_list' %}" class="flex-1 bg-gray-500 text-white px-6 py-3 rounded-lg font-bold shadow-lg hover:bg-gray-600 transition duration-200 text-center">
+            View Expenses
+          </a>
+        </div>
+      </div>
+    </form>
+  </main>
+{% endblock %}

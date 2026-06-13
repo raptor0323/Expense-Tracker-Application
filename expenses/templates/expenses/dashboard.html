@@ -1,0 +1,339 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load expense_extras %}
+
+{% block title %}Dashboard - Expense Management{% endblock %}
+
+{% block content %}
+<main class="mx-auto p-6 md:p-12" style="margin-top: 90px;">
+
+    <!-- Dashboard Title + Filters -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-10 gap-6">
+        <h1 class="text-4xl font-extrabold text-blue-700 flex items-center gap-2 drop-shadow-lg">
+            <svg class="w-10 h-10 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 1.343-3 3v1a3 3 0 006 0v-1c0-1.657-1.343-3-3-3z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19v2m0-2a7 7 0 100-14 7 7 0 000 14z"/>
+            </svg>
+            Dashboard
+        </h1>
+
+        <form method="get" class="flex flex-wrap gap-4 items-end bg-white/70 backdrop-blur-lg p-4 rounded-xl shadow border border-blue-100">
+            <div>
+                <label class="block text-xs font-semibold text-blue-700">Start Date</label>
+                <input type="date" name="start_date" class="form-input border rounded px-2 py-1 text-sm" value="{{ request.GET.start_date }}">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-blue-700">End Date</label>
+                <input type="date" name="end_date" class="form-input border rounded px-2 py-1 text-sm" value="{{ request.GET.end_date }}">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-blue-700">Category</label>
+                <select name="category" class="form-select border rounded px-2 py-1 text-sm">
+                    <option value="">All</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if request.GET.category == cat %}selected{% endif %}>{{ cat|title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-blue-700">Year</label>
+                <select name="year" class="form-select border rounded px-2 py-1 text-sm">
+                    <option value="">All</option>
+                    {% for y in years %}
+                    <option value="{{ y }}" {% if request.GET.year == y|stringformat:"s" %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="bg-gradient-to-r from-blue-500 to-blue-400 text-white px-4 py-2 rounded-lg font-bold shadow hover:scale-105 transition text-sm">
+                Filter
+            </button>
+        </form>
+    </div>
+
+            <!-- NEW CATEGORY CARDS -->
+            <!-- ALL CARDS (Category + Summary + Accounts) UNIFIED DESIGN -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 mb-12 text-center">
+
+            
+            <!-- Revenue -->
+            <div class="bg-white/80 backdrop-blur-lg p-6 rounded-2xl shadow-xl 
+                        border border-blue-100 hover:scale-105 transition">
+                <div class="text-gray-700 font-semibold">Revenue</div>
+                <div class="text-2xl font-extrabold text-orange-900 mt-2">₹{{ revenue }}</div>
+            </div>
+
+               <!-- Total Payment -->
+            <div class="bg-white/80 backdrop-blur-lg p-6 rounded-2xl shadow-xl 
+                        border border-blue-100 hover:scale-105 transition">
+                <div class="text-gray-700 font-semibold">Total Payment</div>
+                <div class="text-2xl font-extrabold text-green-900 mt-2">
+                    ₹{{ total_payments_amount }}
+                </div>
+                <div class="text-sm text-gray-600 mt-1">
+                    {{ total_payments_count }} payments
+                </div>
+            </div>
+
+            <!-- Total Expense -->
+            <div class="bg-white/80 backdrop-blur-lg p-6 rounded-2xl shadow-xl 
+                        border border-blue-100 hover:scale-105 transition">
+                <div class="text-gray-700 font-semibold">Total Expense</div>
+                <div class="text-2xl font-extrabold text-blue-900 mt-2">₹{{ total_expense }}</div>
+            </div>
+
+         
+            <!-- Petty Cash -->
+            <div class="bg-white/80 backdrop-blur-lg p-6 rounded-2xl shadow-xl 
+                        border border-blue-100 hover:scale-105 transition">
+                <div class="text-gray-700 font-semibold">Petty Cash</div>
+                <div class="text-2xl font-extrabold text-purple-900 mt-2">
+                    ₹{{ petty_cash_balance }}
+                </div>
+                <div class="text-sm text-gray-600 mt-1">
+                    Total Given: ₹{{ petty_cash_total }}<br/>
+                    Total Spent: ₹{{ petty_cash_spent }}
+                </div>
+            </div>
+
+            <!-- Employee Account -->
+            <div class="bg-white/80 backdrop-blur-lg p-6 rounded-2xl shadow-xl 
+                        border border-blue-100 hover:scale-105 transition">
+                <div class="text-gray-700 font-semibold">From Employee Account</div>
+                <div class="text-2xl font-extrabold text-red-900 mt-2">
+                    ₹{{ from_employee_account }}
+                </div>
+                <div class="text-sm text-gray-600 mt-1">
+                    Pending Reimbursement
+                </div>
+            </div>
+
+            <!-- Office Account -->
+            {% for account in accounts %}
+            {% if account.name == 'Office' %}
+            <div class="bg-white/80 backdrop-blur-lg p-6 rounded-2xl shadow-xl 
+                        border border-blue-100 hover:scale-105 transition">
+                <div class="text-gray-700 font-semibold">Office Account</div>
+                <div class="text-2xl font-extrabold mt-2 text-indigo-900">
+                    ₹{{ account.balance }}
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+
+            <!-- Mam Account -->
+            {% for account in accounts %}
+            {% if account.name == 'Mam' %}
+            <div class="bg-white/80 backdrop-blur-lg p-6 rounded-2xl shadow-xl 
+                        border border-blue-100 hover:scale-105 transition">
+                <div class="text-gray-700 font-semibold">Mam Account</div>
+                <div class="text-2xl font-extrabold mt-2 text-pink-900">
+                    ₹{{ account.balance }}
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+             {% for item in dashboard_data %}
+             <div class="bg-white/80 backdrop-blur-lg p-6 rounded-2xl shadow-xl 
+                        border border-blue-100 hover:scale-105 transition">
+                
+                <div class="text-gray-700 font-semibold">{{ item.name }}</div>
+                <div class="text-2xl font-extrabold mt-2 text-blue-900">₹{{ item.total }}</div>
+                <div class="text-sm text-gray-600 mt-1">{{ item.count }} entries</div>
+            </div>
+            {% endfor %}
+
+        </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-10">
+
+        <!-- PIE CHART CARD -->
+        <div class="bg-white/80 backdrop-blur-lg p-6 rounded-2xl shadow-xl border border-blue-100 h-80 flex flex-col">
+            <h2 class="text-xl font-semibold text-blue-700 mb-4">Expense Distribution</h2>
+
+            <!-- FIXED HEIGHT WRAPPER -->
+            <div class="relative w-full" style="height: 260px;">
+                <canvas id="pieChart" style="max-height: 260px;"></canvas>
+            </div>
+        </div>
+
+      <!-- BAR CHART (Monthly Expense vs Revenue) -->
+        <div class="bg-white/80 backdrop-blur-lg p-6 rounded-2xl shadow-xl border border-blue-100 h-80 flex flex-col">
+            <h2 class="text-xl font-semibold mb-4 text-blue-700">Monthly Expense vs Revenue</h2>
+
+            <div class="relative w-full flex-1">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+
+
+
+    </div>
+
+</main>
+
+{{ pie_labels|json_script:"categories-data" }}
+{{ pie_data|json_script:"pie-data" }}
+{{ monthly|json_script:"monthly-data" }}
+{{ monthly_bars|json_script:"monthly-bars-data" }}
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  // Safe JSON parser
+  function safeParse(id, fallback = null) {
+    try {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      return JSON.parse(el.textContent || "null") || fallback;
+    } catch (err) {
+      console.error("JSON parse error:", id, err);
+      return fallback;
+    }
+  }
+
+  // Fetch Django JSON
+  const categories = safeParse("categories-data", []);
+  const pieValues = safeParse("pie-data", []);
+  let monthlyData = safeParse("monthly-data", []);
+
+  // Normalize monthly data
+  monthlyData = (Array.isArray(monthlyData) ? monthlyData : []).map(item => {
+    let m = item.month;
+    if (m && typeof m !== "string") {
+      try { m = new Date(m).toISOString().slice(0, 7); }
+      catch { m = String(m); }
+    }
+    return {
+      month: m || "Unknown",
+      expense: Number(item.expense || 0),
+      payment: Number(item.payment || 0)
+    };
+  });
+
+  const months = monthlyData.map(m => m.month);
+  const expenses = monthlyData.map(m => m.expense);
+  const payments = monthlyData.map(m => m.payment);
+  const balances = payments.map((v, i) => v - expenses[i]);
+
+  const hasMonthly = months.length > 0;
+
+  // Destroy existing chart utility
+  function destroyChart(c) {
+    if (c && c._chartInstance) {
+      try { c._chartInstance.destroy(); } catch {}
+      c._chartInstance = null;
+    }
+  }
+
+  // --------------------- PIE CHART ---------------------
+  (function () {
+    const canvas = document.getElementById("pieChart");
+    if (!canvas) return;
+    destroyChart(canvas);
+
+    const ctx = canvas.getContext("2d");
+
+    canvas._chartInstance = new Chart(ctx, {
+      type: "pie",
+      data: {
+        labels: categories,
+        datasets: [{
+          data: pieValues,
+          backgroundColor: ["#3b82f6","#10b981","#f59e0b","#0ea5e9","#facc15","#ec4899"],
+          borderWidth: 2,
+          borderColor: "#fff"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: 5 },
+        animation: { duration: 500 },
+        plugins: {
+          legend: { position: "bottom" },
+          tooltip: {
+            callbacks: {
+              label: function (ctx) {
+                const val = ctx.raw || 0;
+                const total = ctx.dataset.data.reduce((a,b)=>a+b,0);
+                const pct = total ? ((val/total)*100).toFixed(1) : "0.0";
+                return `${ctx.label}: ₹${val} (${pct}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+  })();
+
+// -------------------- SIMPLE MONTHLY BAR CHART --------------------
+(function () {
+    const canvas = document.getElementById("barChart");
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+
+    // Load Django JSON safely
+    const barData = JSON.parse(
+        document.getElementById("monthly-bars-data").textContent || "[]"
+    );
+
+    // Extract arrays
+    const months = barData.map(x => x.month);
+    const expenses = barData.map(x => x.expense);
+    const revenues = barData.map(x => x.revenue);
+
+    // Auto scale
+    const maxValue = Math.max(...expenses, ...revenues, 100) * 1.3;
+
+    new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: months,
+            datasets: [
+                {
+                    label: "Expense",
+                    data: expenses,
+                    backgroundColor: "#ef4444",
+                    borderRadius: 8,
+                },
+                {
+                    label: "Revenue",
+                    data: revenues,
+                    backgroundColor: "#3b82f6",
+                    borderRadius: 8,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => `₹${ctx.raw.toLocaleString()}`
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    stacked: false,
+                    ticks: { autoSkip: true, maxRotation: 0 }
+                },
+                y: {
+                    beginAtZero: true,
+                    suggestedMax: maxValue,
+                    ticks: {
+                        callback: (v) => "₹" + v.toLocaleString()
+                    }
+                }
+            }
+        }
+    });
+})();
+});
+</script>
+
+{% endblock %}

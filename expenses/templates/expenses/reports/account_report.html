@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Account Reports{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto p-6" style="margin-top:20px;">
+
+    <!-- Back Button -->
+    <div class="mb-6">
+        <a href="{% url 'reports_index' %}"
+            class="flex items-center text-gray-500 hover:text-gray-700 transition-colors">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Back to Reports
+        </a>
+    </div>
+
+    <!-- Title -->
+    <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">Account Reports</h1>
+            <p class="text-gray-500">Track balance and flow for Office & Mam accounts</p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white rounded-xl shadow p-4 mb-8">
+        <form method="get" class="flex flex-wrap gap-4 items-end">
+
+            <!-- Year -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Year</label>
+                <select name="year"
+                    class="border rounded-md px-3 py-2 w-32 focus:ring-2 focus:ring-purple-500 outline-none">
+                    <option value="">All</option>
+                    {% for y in years %}
+                    <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <!-- Start Date -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                <input type="date" name="start_date" value="{{ request.GET.start_date }}"
+                    class="border rounded-md px-3 py-2">
+            </div>
+
+            <!-- End Date -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+                <input type="date" name="end_date" value="{{ request.GET.end_date }}"
+                    class="border rounded-md px-3 py-2">
+            </div>
+
+            <!-- Buttons -->
+            <button type="submit"
+                class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md font-semibold transition">
+                Filter
+            </button>
+
+            <a href="{% url 'account_report' %}" class="text-gray-500 hover:text-gray-700 px-3 py-2">
+                Reset
+            </a>
+        </form>
+    </div>
+
+    <!-- Account Cards -->
+    <div class="space-y-6">
+        {% for item in account_stats %}
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-xl font-bold text-gray-800">
+                    {{ item.account.name }} Account
+                </h3>
+                <span class="bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-0.5 rounded">
+                    Active
+                </span>
+            </div>
+
+            <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                <!-- Added -->
+                <div>
+                    <p class="text-sm text-gray-500">Total Added</p>
+                    <p class="text-2xl font-bold text-green-600">
+                        ₹{{ item.total_added|floatformat:2 }}
+                    </p>
+                </div>
+
+                <!-- Spent -->
+                <div>
+                    <p class="text-sm text-gray-500">Total Outflow</p>
+                    <p class="text-2xl font-bold text-red-600">
+                        ₹{{ item.total_expenses|floatformat:2 }}
+                    </p>
+                </div>
+
+                <!-- Balance -->
+                <div>
+                    <p class="text-sm text-gray-500">Current Balance</p>
+                    <p class="text-2xl font-bold text-blue-600">
+                        ₹{{ item.current_balance|floatformat:2 }}
+                    </p>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

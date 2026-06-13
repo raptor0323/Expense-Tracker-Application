@@ -1,0 +1,40 @@
+{# Child template: Edit Payment - extends the project base layout #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+  <style>
+    input[type="text"], input[type="number"], textarea, select { border-radius: 0.5rem; padding: 0.5rem; border: 1px solid #e2e8f0; width: 100%; }
+  </style>
+
+  <main class="max-w-4xl mx-auto p-6 md:p-12" style="margin-top: 90px;">
+    <div class="flex items-center justify-center mb-8">
+      <h1 class="text-4xl font-extrabold text-blue-700 flex items-center gap-3">
+        <svg class="w-8 h-8 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 1.343-3 3v1a3 3 0 006 0v-1c0-1.657-1.343-3-3-3z"/></svg>
+        Edit Payment
+      </h1>
+    </div>
+
+    <div class="">
+      <div class="bg-white/80 p-8 rounded-3xl shadow-2xl border border-blue-100 max-w-3xl mx-auto">
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+            {% for field in form %}
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">{{ field.label_tag }}{% if field.field.required %}<span class="text-red-500">*</span>{% endif %}</label>
+                <div class="">{{ field }}</div>
+                {% for error in field.errors %}
+                  <p class="text-sm text-red-600 mt-1">{{ error }}</p>
+                {% endfor %}
+              </div>
+            {% endfor %}
+
+            <div class="flex items-center gap-3 pt-2">
+              <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full font-semibold shadow">Save Changes</button>
+              <a href="{% url 'payment_list' %}" class="inline-block bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-2 rounded-full">Cancel</a>
+            </div>
+          </form>
+        </div>
+    </div>
+  </main>
+{% endblock %}

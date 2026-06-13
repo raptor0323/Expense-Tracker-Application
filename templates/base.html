@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Expense Management System{% endblock %}</title>
+    {% load static %}
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-image: url('{% block background_image %}{% static "3.png" %}{% endblock %}');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+
+    <!-- ✅ Navbar block (can be overridden in each page if needed) -->
+    {% block navbar %}
+    <nav
+        class="bg-white/30 backdrop-blur-md px-8 py-5 flex flex-wrap items-center justify-between fixed top-0 left-0 w-full z-50">
+        <div class="flex items-center gap-3">
+            <svg class="w-10 h-10 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M3 10l9-7 9 7v8a2 2 0 01-2 2H5a2 2 0 01-2-2v-8z" />
+            </svg>
+            <span class="font-extrabold text-3xl text-blue-700 tracking-wide">Expense Manager</span>
+            {% if user.is_authenticated %}
+            <span class="ml-2 text-xl text-blue-600 font-medium whitespace-nowrap">| {{ user.username|title }}</span>
+            {% endif %}
+        </div>
+        <div class="flex flex-wrap gap-2 md:gap-6">
+            {# Navigation uses Django URL names for robustness #}
+            <a href="{% url 'dashboard' %}"
+                class="font-semibold text-lg text-blue-700 hover:text-blue-500 transition">Dashboard</a>
+            <div class="relative inline-block text-left">
+                <button id="addBtn"
+                    class="font-semibold text-lg text-blue-700 hover:text-blue-500 transition inline-flex items-center"
+                    aria-haspopup="true" aria-expanded="false">Add ▾</button>
+                <div class="origin-top-right absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 hidden"
+                    id="addMenu">
+                    <div class="py-1">
+                        <a href="{% url 'add_expense' %}"
+                            class="block px-4 py-2 text-sm text-blue-700 hover:bg-blue-50">Expense</a>
+                        <a href="{% url 'add_payment' %}"
+                            class="block px-4 py-2 text-sm text-green-700 hover:bg-green-50">Payment</a>
+                        <a href="{% url 'add_petty_cash' %}"
+                            class="block px-4 py-2 text-sm text-purple-700 hover:bg-purple-50">Petty Cash</a>
+                    </div>
+                </div>
+            </div>
+            <div class="relative inline-block text-left">
+                <button id="viewBtn"
+                    class="font-semibold text-lg text-blue-700 hover:text-blue-500 transition inline-flex items-center"
+                    aria-haspopup="true" aria-expanded="false">View ▾</button>
+                <div class="origin-top-right absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 hidden"
+                    id="viewMenu">
+                    <div class="py-1">
+                        <a href="{% url 'expense_list' %}"
+                            class="block px-4 py-2 text-sm text-blue-700 hover:bg-blue-50">Expenses</a>
+                        <a href="{% url 'payment_list' %}"
+                            class="block px-4 py-2 text-sm text-green-700 hover:bg-green-50">Payments</a>
+                        <a href="{% url 'petty_cash_list' %}"
+                            class="block px-4 py-2 text-sm text-purple-700 hover:bg-purple-50">Petty Cash</a>
+                        <a href="{% url 'account_list' %}"
+                            class="block px-4 py-2 text-sm text-orange-700 hover:bg-orange-50">Accounts</a>
+                    </div>
+                </div>
+            </div>
+            <a href="{% url 'account_transfer' %}"
+                class="font-semibold text-lg text-orange-700 hover:text-orange-500 transition">Transfer</a>
+            <a href="{% url 'reports_index' %}"
+                class="font-semibold text-lg text-blue-700 hover:text-blue-500 transition">Report</a>
+            <a href="{% url 'database_management' %}"
+                class="font-semibold text-lg text-indigo-700 hover:text-indigo-500 transition">Database</a>
+
+            <div class="flex items-center gap-1">
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'logout' %}" class="ml-1">
+                    {% csrf_token %}
+                    <button type="submit"
+                        class="px-3 py-1 rounded-md text-white bg-gradient-to-r from-red-500 to-red-400 hover:from-red-600 shadow">Logout</button>
+                </form>
+                {% else %}
+                <a href="{% url 'login' %}"
+                    class="px-3 py-1 rounded-md text-white bg-gradient-to-r from-blue-600 to-blue-400 hover:from-blue-700 shadow">Login</a>
+                {% endif %}
+            </div>
+    </nav>
+    {% endblock navbar %}
+
+    <!-- ✅ Page Content -->
+    <main class="w-full min-h-screen mt-28 px-4">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <script>
+        // Dropdown toggles for Add, View, and Export
+        document.addEventListener('DOMContentLoaded', () => {
+            // Helper function to handle dropdown toggle
+            function setupDropdown(btnId, menuId) {
+                const btn = document.getElementById(btnId);
+                const menu = document.getElementById(menuId);
+                if (btn && menu) {
+                    btn.addEventListener('click', () => {
+                        // Close all other dropdowns
+                        document.querySelectorAll('[id$="Menu"]').forEach(m => {
+                            if (m.id !== menuId) m.classList.add('hidden');
+                        });
+                        menu.classList.toggle('hidden');
+                    });
+                }
+            }
+
+            // Setup all dropdowns
+            setupDropdown('addBtn', 'addMenu');
+            setupDropdown('viewBtn', 'viewMenu');
+
+
+            // Close dropdowns when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('[id$="Btn"]') && !e.target.closest('[id$="Menu"]')) {
+                    document.querySelectorAll('[id$="Menu"]').forEach(m => m.classList.add('hidden'));
+                }
+            });
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Safe Message Data -->
+    <script id="django-messages" type="application/json">
+        [
+            {% for message in messages %}
+            {
+                "tags": "{{ message.tags|escapejs }}",
+                "text": "{{ message|escapejs }}"
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ]
+    </script>
+    <script>
+        // Check for Django messages and show them as SweetAlert Toasts
+        document.addEventListener('DOMContentLoaded', function () {
+            // Helper: Safe JSON Parse
+            function getMessages() {
+                try {
+                    const el = document.getElementById('django-messages');
+                    if (!el) return [];
+                    return JSON.parse(el.textContent || "[]");
+                } catch (e) {
+                    console.error("Invalid JSON in django-messages", e);
+                    return [];
+                }
+            }
+
+            const messages = getMessages();
+
+            if (messages.length > 0) {
+                const Toast = Swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true,
+                    didOpen: (toast) => {
+                        toast.addEventListener('mouseenter', Swal.stopTimer)
+                        toast.addEventListener('mouseleave', Swal.resumeTimer)
+                    }
+                });
+
+                messages.forEach(msg => {
+                    Toast.fire({
+                        icon: msg.tags.includes('error') ? 'error' : 'success',
+                        title: msg.text
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

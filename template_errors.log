@@ -1,0 +1,4 @@
+Found 1 errors:
+- expenses\templates\expenses\report.html
+  ERROR: Could not parse the remainder: '==m' from 'selected_month==m'
+

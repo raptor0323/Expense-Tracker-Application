@@ -1,0 +1,21 @@
+{% load static %}
+<nav
+    class="bg-white/30 backdrop-blur-md px-8 py-4 flex flex-wrap items-center justify-between fixed top-0 left-0 w-full z-50">
+    <div class="flex items-center gap-3">
+        <svg class="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-7 9 7v8a2 2 0 01-2 2H5a2 2 0 01-2-2v-8z" />
+        </svg>
+        <span class="font-extrabold text-2xl text-blue-700 tracking-wide">Expense Manager</span>
+    </div>
+    <div class="flex flex-wrap gap-2 md:gap-6">
+        <a href="/" class="font-semibold text-blue-700 hover:text-blue-500 transition">Dashboard</a>
+        <a href="/add/" class="font-semibold text-blue-700 hover:text-blue-500 transition">Add Expense</a>
+        <a href="/add-payment/" class="font-semibold text-blue-700 hover:text-blue-500 transition">Add Payment</a>
+        <a href="/petty-cash/add/" class="font-semibold text-blue-700 hover:text-blue-500 transition">Add Petty Cash</a>
+        <a href="/expenses/" class="font-semibold text-blue-700 hover:text-blue-500 transition">View Expenses</a>
+        <a href="/payments/" class="font-semibold text-blue-700 hover:text-blue-500 transition">View Payments</a>
+        <a href="/petty-cash/" class="font-semibold text-blue-700 hover:text-blue-500 transition">View Petty Cash</a>
+        <a href="/reports/" class="font-semibold text-blue-700 hover:text-blue-500 transition">Report</a>
+
+    </div>
+</nav>

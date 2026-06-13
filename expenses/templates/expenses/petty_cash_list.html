@@ -1,0 +1,112 @@
+{# Child template: Petty Cash List - extends the project base layout #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<h1 class="text-4xl font-extrabold mb-10 text-center text-blue-700 drop-shadow-lg">
+        💼 Petty Cash Records
+    </h1>
+<div class="bg-white shadow-lg rounded-lg p-6 mx-auto mt-8">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 space-y-4 sm:space-y-0">
+        <h1 class="text-2xl font-semibold text-gray-800">Petty Cash Records</h1>
+        <div class="flex space-x-4">
+            <a href="{% url 'add_petty_cash' %}" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition duration-200">Add New</a>
+            <form method="post" action="{% url 'delete_all_petty_cash' %}" onsubmit="return confirm('WARNING: Are you sure you want to delete ALL petty cash records? This action cannot be undone.');">
+                {% csrf_token %}
+                <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition duration-200">Delete All</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
+        <div class="bg-green-100 p-4 rounded-lg">
+            <p class="text-sm text-green-600">Total Given</p>
+            <p class="text-2xl font-bold text-green-800">₹{{ total_amount|floatformat:2 }}</p>
+        </div>
+        <div class="bg-red-100 p-4 rounded-lg">
+            <p class="text-sm text-red-600">Total Spent</p>
+            <p class="text-2xl font-bold text-red-800">₹{{ total_spent|floatformat:2 }}</p>
+        </div>
+        <div class="bg-blue-100 p-4 rounded-lg">
+            <p class="text-sm text-blue-600">Balance</p>
+            <p class="text-2xl font-bold text-blue-800">₹{{ total_balance|floatformat:2 }}</p>
+        </div>
+        <div class="bg-orange-100 p-4 rounded-lg">
+            <p class="text-sm text-orange-600">From Employee Account</p>
+            <p class="text-2xl font-bold text-orange-800">₹{{ from_employee_account|floatformat:2 }}</p>
+        </div>
+    </div>
+
+    <!-- Search Form -->
+    <form method="get" class="mb-6">
+        <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+            <input type="text" name="search" value="{{ search }}" placeholder="Search by employee or purpose..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            <select name="sort" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <option value="-date_given" {% if sort == '-date_given' %}selected{% endif %}>Latest First</option>
+                <option value="date_given" {% if sort == 'date_given' %}selected{% endif %}>Oldest First</option>
+                <option value="employee_name" {% if sort == 'employee_name' %}selected{% endif %}>Employee Name</option>
+                <option value="-amount_given" {% if sort == '-amount_given' %}selected{% endif %}>Highest Amount</option>
+            </select>
+            <button type="submit" class="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition duration-200">Filter</button>
+        </div>
+    </form>
+
+    <!-- Table -->
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Employee</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount Given</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount Spent</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Balance</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Purpose</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for item in petty_cash %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap">{{ item.employee_name }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">₹{{ item.amount_given|floatformat:2 }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">₹{{ item.amount_spent|floatformat:2 }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">₹{{ item.balance|floatformat:2 }}</td>
+                    <td class="px-6 py-4">{{ item.purpose }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">{{ item.date_given }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                        <div class="inline-flex items-center gap-2">
+                            <a href="{% url 'edit_petty_cash' item.id %}" class="px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600">Edit</a>
+                            <form method="post" action="{% url 'delete_petty_cash' item.id %}" onsubmit="return confirm('Delete this petty cash record?');">
+                                {% csrf_token %}
+                                <button type="submit" class="px-3 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="px-6 py-4 text-center text-gray-500">No petty cash records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if petty_cash.has_other_pages %}
+    <div class="flex justify-center mt-6">
+        <nav class="inline-flex rounded-lg">
+            {% if petty_cash.has_previous %}
+            <a href="?page={{ petty_cash.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}" class="px-3 py-2 border border-gray-300 bg-white text-gray-500 hover:bg-gray-50">Previous</a>
+            {% endif %}
+
+            {% if petty_cash.has_next %}
+            <a href="?page={{ petty_cash.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}" class="px-3 py-2 border border-gray-300 bg-white text-gray-500 hover:bg-gray-50 ml-2">Next</a>
+            {% endif %}
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

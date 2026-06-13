@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Database Management | Expense Manager{% endblock %}
+
+{% block content %}
+<div class="min-h-screen p-6">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">Database Management</h1>
+            <p class="text-gray-600 font-medium">Protect your data with regular backups and restore when needed.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Backup Section -->
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden transform transition hover:scale-[1.01] duration-300">
+                <div class="bg-gradient-to-br from-blue-600 to-indigo-700 p-8 text-white relative">
+                    <div class="absolute top-4 right-4 opacity-20">
+                        <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-3xl font-bold mb-2">Export Data</h2>
+                    <p class="text-blue-100 mb-6">Create a full backup of all expenses, payments, and account balances.</p>
+                    
+                    <a href="{% url 'download_backup' %}" class="inline-flex items-center px-6 py-3 bg-white text-blue-700 font-bold rounded-xl shadow-lg hover:bg-blue-50 transition-colors">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        Download Backup (.json)
+                    </a>
+                </div>
+                <div class="p-8 bg-white">
+                    <h3 class="font-bold text-gray-900 mb-4">Why Backup?</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-green-500 mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span class="text-gray-600 text-sm">Safe storage for all transaction history.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-green-500 mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span class="text-gray-600 text-sm">Move data to another system easily.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Restore Section -->
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden transform transition hover:scale-[1.01] duration-300 border-2 border-transparent hover:border-orange-200">
+                <div class="bg-gradient-to-br from-orange-500 to-red-600 p-8 text-white relative">
+                    <div class="absolute top-4 right-4 opacity-20">
+                        <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 3v12m0-12l4 4m-4-4l-4 4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-3xl font-bold mb-2">Import Data</h2>
+                    <p class="text-orange-100 mb-6">Restore your database from a previous backup file.</p>
+                    
+                    <button onclick="document.getElementById('restoreModal').classList.remove('hidden')" class="inline-flex items-center px-6 py-3 bg-white text-orange-700 font-bold rounded-xl shadow-lg hover:bg-orange-50 transition-colors">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                        </svg>
+                        Restore Database
+                    </button>
+                </div>
+                <div class="p-8 bg-white">
+                    <h3 class="font-bold text-gray-900 mb-4 text-red-600 uppercase tracking-wider text-xs">⚠️ Warning</h3>
+                    <p class="text-gray-600 text-sm">Restoring data will merge new records and update existing ones based on their unique IDs. This action cannot be undone.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Card -->
+        <div class="mt-12 bg-blue-50 border border-blue-200 rounded-xl p-6 flex items-start gap-4">
+            <div class="bg-blue-100 p-3 rounded-full">
+                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <div>
+                <h4 class="font-bold text-blue-900 mb-1">Uniqueness & Integrity</h4>
+                <p class="text-blue-800 text-sm leading-relaxed">
+                    Our system tracks every transaction uniquely. Even if two transactions have the same amount, they are treated as separate entries. 
+                    Restoration uses these unique identifiers to prevent redundancy and maintain accurate account balances.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Restore Modal -->
+<div id="restoreModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden animate-in fade-in zoom-in duration-300">
+        <div class="px-8 py-6 bg-gray-50 border-b flex justify-between items-center">
+            <h3 class="text-xl font-bold text-gray-900">Restore Database</h3>
+            <button onclick="document.getElementById('restoreModal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <form action="{% url 'restore_backup' %}" method="POST" enctype="multipart/form-data" class="p-8">
+            {% csrf_token %}
+            <div class="mb-6">
+                <label class="block text-sm font-bold text-gray-700 mb-2">Select Backup File (.json)</label>
+                <div class="relative group">
+                    <input type="file" name="backup_file" accept=".json" required
+                        class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer border border-dashed border-gray-300 rounded-xl p-4 transition group-hover:border-blue-400">
+                </div>
+            </div>
+            
+            <div class="p-4 bg-orange-50 rounded-xl border border-orange-100 mb-8">
+                <div class="flex gap-3">
+                    <svg class="w-5 h-5 text-orange-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    <p class="text-xs text-orange-800 leading-relaxed font-medium">
+                        Confirming restoration will update current records. Ensure you have a backup of your current state before proceeding.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <button type="button" onclick="document.getElementById('restoreModal').classList.add('hidden')"
+                    class="flex-1 px-4 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition">
+                    Cancel
+                </button>
+                <button type="submit"
+                    class="flex-1 px-4 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-200 transition">
+                    Start Restore
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

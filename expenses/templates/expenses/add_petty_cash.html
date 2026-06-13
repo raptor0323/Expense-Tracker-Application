@@ -1,0 +1,85 @@
+{# Child template: Add Petty Cash - extends the project base layout #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<h1 class="text-4xl font-extrabold mb-10 text-center text-blue-700 drop-shadow-lg">
+      ➕ Add Petty Cash
+    </h1>
+<div class="bg-white shadow-lg rounded-lg p-6 max-w-3xl mx-auto mt-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-semibold text-gray-800">Add Petty Cash</h1>
+        <a href="{% url 'petty_cash_list' %}" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition duration-200">Back to List</a>
+    </div>
+    <form method="post" class="space-y-6">
+        
+        <!-- Reimbursement Toggle -->
+        <div class="bg-orange-50 border border-orange-200 rounded-lg p-4 mb-6">
+            <label class="flex items-center space-x-3 cursor-pointer">
+                <input type="checkbox" id="reimbursement_toggle" name="is_reimbursement" class="form-checkbox h-5 w-5 text-orange-600 rounded focus:ring-orange-500 border-gray-300">
+                <span class="text-orange-800 font-semibold">Reimburse from Petty Cash</span>
+            </label>
+            <p class="text-sm text-orange-600 mt-2 ml-8">
+                Check this if you are reimbursing an employee for out-of-pocket expenses using the existing Petty Cash pool. This will <strong>not</strong> deduct funds from your Office/Main accounts.
+            </p>
+        </div>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="space-y-2">
+                <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                    {{ field.label }}
+                    {% if field.name == 'account' %}
+                        <span class="text-xs text-gray-500 font-normal ml-2">(Optional for Reimbursements)</span>
+                    {% endif %}
+                </label>
+                {{ field }}
+                {% if field.errors %}
+                    <p class="text-red-500 text-sm mt-1">{{ field.errors.0 }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <div class="flex gap-4 pt-6">
+            <button type="submit" class="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-lg font-bold shadow-lg hover:from-blue-600 hover:to-blue-700 transition duration-200 hover:scale-105">
+                Save Petty Cash
+            </button>
+            <a href="{% url 'petty_cash_list' %}" class="flex-1 bg-gray-500 text-white px-6 py-3 rounded-lg font-bold shadow-lg hover:bg-gray-600 transition duration-200 text-center">
+                View All
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const toggle = document.getElementById("reimbursement_toggle");
+        const accountSelect = document.getElementById("id_account");
+        
+        function updateAccountField() {
+            if (toggle.checked) {
+                accountSelect.value = "";
+                accountSelect.disabled = true;
+                accountSelect.classList.add("bg-gray-100", "cursor-not-allowed");
+            } else {
+                accountSelect.disabled = false;
+                accountSelect.classList.remove("bg-gray-100", "cursor-not-allowed");
+            }
+        }
+
+        toggle.addEventListener("change", updateAccountField);
+        
+        // Ensure form submits with empty account if disabled
+        document.querySelector("form").addEventListener("submit", function() {
+            if (accountSelect.disabled) {
+                accountSelect.disabled = false;
+            }
+        });
+    });
+</script>
+{% endblock %}
